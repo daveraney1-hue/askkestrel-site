@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>A few quick questions | Kestrel</title>
+<meta name="theme-color" content="#17232B">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+<style>
+:root{--sky:#E8EEF0;--paper:#FAFBFB;--ink:#17232B;--slate:#4A6474;--slate-deep:#22343F;--rufous:#B4471E;--line:#C9D4D9;--muted:#52636C;--ok:#2F6B4F;
+  --display:"Plus Jakarta Sans","Helvetica Neue",Arial,system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 var(--body);-webkit-text-size-adjust:100%}
+a{color:var(--slate-deep);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--rufous);outline-offset:2px;border-radius:4px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 120px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+header img{height:34px;width:auto}
+header span{font:700 20px var(--display);letter-spacing:-.01em}
+h1{font:700 clamp(26px,5vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin:0 0 8px}
+.intro{color:var(--muted);margin:0 0 6px;white-space:pre-line}
+.progress{font-size:14px;color:var(--muted);margin:14px 0 10px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rufous);width:0;transition:width .25s}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin:14px 0}
+.q.done{border-color:#9FBFAF}
+.q h2{font:700 18px/1.35 var(--display);margin:0 0 4px;display:flex;gap:10px}
+.q h2 .n{color:var(--rufous);flex:none}
+.help{color:var(--muted);font-size:15px;margin:0 0 10px;white-space:pre-line}
+.view{display:inline-block;margin:0 0 12px;font-size:15px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opt{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;cursor:pointer;min-height:46px;text-align:left}
+.opt:hover{border-color:var(--slate)}
+.opt[aria-pressed="true"]{background:var(--slate-deep);border-color:var(--slate-deep);color:#fff}
+.opt.no[aria-pressed="true"],.opt.changes[aria-pressed="true"]{background:var(--rufous);border-color:var(--rufous)}
+.opts.col{flex-direction:column}.opts.col .opt{width:100%}
+textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);resize:vertical;min-height:46px}
+textarea:focus{border-color:var(--slate);outline:none}
+.notebtn{background:none;border:0;color:var(--slate);font:inherit;font-size:15px;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.note{margin-top:10px}
+.note label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(250,251,251,.97);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.saved{font-size:14px;color:var(--muted)}
+.send{appearance:none;border:0;background:var(--rufous);color:#fff;font:700 17px var(--display);padding:13px 22px;border-radius:10px;cursor:pointer;min-height:48px}
+.send:disabled{opacity:.6;cursor:default}
+.msg{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:20px}
+.msg h2{font:700 22px var(--display);margin:0 0 6px}
+.thanks h2{color:var(--ok)}
+.err{color:var(--rufous)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="/assets/kestrel-mark.webp" width="159" height="120" alt=""><span>Kestrel</span></header>
+  <main id="app"><p class="intro">Loading your questions&hellip;</p></main>
+  <noscript><p>Your browser has JavaScript turned off. Reply to Dave&rsquo;s email with your answers instead.</p></noscript>
+</div>
+<div class="foot" id="foot" hidden><div class="in"><span class="saved" id="saved" aria-live="polite"></span><button class="send" id="send" type="button">Send my answers</button></div></div>
+<script>
+(function () {
+  var URL_ = 'https://automation.rootedai.ca/webhook/kestrel-questions';
+  var q = new URLSearchParams(location.search);
+  var t = (q.get('t') || '').replace(/[^a-f0-9]/gi, '').slice(0, 64);
+  var app = document.getElementById('app'), foot = document.getElementById('foot'), savedEl = document.getElementById('saved'), sendBtn = document.getElementById('send');
+  var data = null, answers = {}, timer = null, dirty = false, saving = false;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function post(action, extra) {
+    var body = new URLSearchParams(Object.assign({ action: action, t: t }, extra || {}));
+    return fetch(URL_, { method: 'POST', body: body }).then(function (r) { return r.json(); });
+  }
+  function fail(text) {
+    foot.hidden = true;
+    app.innerHTML = '<div class="msg"><h2>Something’s not right</h2><p>' + esc(text) + '</p><p>You can also just reply to Dave’s email, or write to <a href="mailto:dave@askkestrel.ca">dave@askkestrel.ca</a>.</p></div>';
+  }
+  if (!t) { fail('This link is missing its code.'); return; }
+
+  var CHOICES = {
+    yesno: [['yes', 'Yes', 'yes'], ['no', 'No', 'no']],
+    approve: [['approved', 'Approved', 'approved'], ['changes', 'Needs changes', 'changes']]
+  };
+  function answered(qq) { var a = answers[qq.id]; return !!(a && a.value); }
+  function progress() {
+    var n = data.questions.filter(answered).length, tot = data.questions.length;
+    document.getElementById('pcount').textContent = n + ' of ' + tot + ' answered';
+    document.getElementById('pbar').style.width = (tot ? Math.round(100 * n / tot) : 0) + '%';
+    data.questions.forEach(function (qq) { var el = document.getElementById('q_' + qq.id); if (el) el.classList.toggle('done', answered(qq)); });
+  }
+  function set(id, key, val) {
+    answers[id] = answers[id] || { value: '', note: '' };
+    answers[id][key] = val;
+    dirty = true; progress(); queueSave();
+  }
+  function queueSave() {
+    savedEl.textContent = 'Saving…';
+    clearTimeout(timer); timer = setTimeout(save, 900);
+  }
+  function save() {
+    if (saving) { queueSave(); return Promise.resolve(); }
+    saving = true; dirty = false;
+    return post('q_save', { answers: JSON.stringify(answers) }).then(function (r) {
+      saving = false;
+      if (!r.ok) { savedEl.innerHTML = '<span class="err">' + esc(r.error || 'Couldn’t save.') + '</span>'; return; }
+      savedEl.textContent = 'Saved. You can come back to this link any time.';
+    }).catch(function () { saving = false; dirty = true; savedEl.innerHTML = '<span class="err">Couldn’t save. Check your connection.</span>'; });
+  }
+
+  function render() {
+    var h = '<h1>' + esc(data.title) + '</h1>';
+    if (data.intro) h += '<p class="intro">' + esc(data.intro) + '</p>';
+    if (data.status === 'submitted') h += '<p class="intro"><strong>You’ve already sent your answers — thank you.</strong> You can still change anything below and send again.</p>';
+    h += '<div class="progress"><span id="pcount"></span><div class="bar"><i id="pbar"></i></div></div>';
+    data.questions.forEach(function (qq, i) {
+      var a = answers[qq.id] || { value: '', note: '' };
+      h += '<section class="q" id="q_' + esc(qq.id) + '"><h2><span class="n">' + (i + 1) + '.</span><span>' + esc(qq.text) + '</span></h2>';
+      if (qq.help) h += '<p class="help">' + esc(qq.help) + '</p>';
+      if (qq.link) h += '<a class="view" href="' + esc(qq.link) + '" target="_blank" rel="noopener">View it here &rarr;</a>';
+      if (qq.type === 'text') {
+        h += '<textarea rows="2" data-id="' + esc(qq.id) + '" data-k="value" aria-label="Your answer" placeholder="Type your answer">' + esc(a.value) + '</textarea>';
+      } else {
+        var opts = CHOICES[qq.type] || (qq.options || []).map(function (o) { return [o, o, '']; });
+        h += '<div class="opts' + (qq.type === 'choice' && opts.length > 2 ? ' col' : '') + '" role="group">';
+        opts.forEach(function (o) {
+          h += '<button type="button" class="opt ' + o[2] + '" data-id="' + esc(qq.id) + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (a.value === o[0]) + '">' + esc(o[1]) + '</button>';
+        });
+        h += '</div>';
+      }
+      var showNote = !!a.note || (qq.type === 'approve' && a.value === 'changes');
+      h += '<div class="note" ' + (showNote ? '' : 'hidden') + ' id="n_' + esc(qq.id) + '"><label for="nt_' + esc(qq.id) + '">' + (qq.type === 'approve' ? 'What would you like changed?' : 'Note (optional)') + '</label>' +
+        '<textarea rows="2" id="nt_' + esc(qq.id) + '" data-id="' + esc(qq.id) + '" data-k="note">' + esc(a.note) + '</textarea></div>';
+      if (qq.type !== 'text') h += '<button type="button" class="notebtn" data-note="' + esc(qq.id) + '" ' + (showNote ? 'hidden' : '') + '>Add a note</button>';
+      h += '</section>';
+    });
+    app.innerHTML = h;
+    foot.hidden = false;
+    sendBtn.textContent = data.status === 'submitted' ? 'Send my changes' : 'Send my answers';
+    progress();
+  }
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (b) {
+      var id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
+      var cur = (answers[id] || {}).value;
+      var nv = cur === v ? '' : v;
+      b.parentNode.querySelectorAll('.opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b && nv !== '')); });
+      set(id, 'value', nv);
+      var qq = data.questions.filter(function (x) { return x.id === id; })[0];
+      if (qq && qq.type === 'approve' && nv === 'changes') { openNote(id); }
+      return;
+    }
+    var nb = e.target.closest('[data-note]');
+    if (nb) openNote(nb.getAttribute('data-note'));
+  });
+  function openNote(id) {
+    var n = document.getElementById('n_' + id); if (!n) return;
+    n.hidden = false;
+    var btn = app.querySelector('[data-note="' + id + '"]'); if (btn) btn.hidden = true;
+    var ta = document.getElementById('nt_' + id); if (ta) ta.focus();
+  }
+  app.addEventListener('input', function (e) {
+    var ta = e.target.closest('textarea[data-id]');
+    if (ta) set(ta.getAttribute('data-id'), ta.getAttribute('data-k'), ta.value);
+  });
+
+  sendBtn.addEventListener('click', function () {
+    var left = data.questions.filter(function (qq) { return !answered(qq); }).length;
+    if (left && !confirm(left + (left === 1 ? ' question is' : ' questions are') + ' still unanswered. Send what you have now? You can come back and finish later.')) return;
+    clearTimeout(timer);
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+    post('q_submit', { answers: JSON.stringify(answers) }).then(function (r) {
+      sendBtn.disabled = false;
+      if (!r.ok) { sendBtn.textContent = 'Send my answers'; savedEl.innerHTML = '<span class="err">' + esc(r.error || 'Couldn’t send.') + '</span>'; return; }
+      dirty = false; data.status = 'submitted';
+      foot.hidden = true;
+      app.innerHTML = '<div class="msg thanks"><h2>Thanks' + (data.contact_name ? ', ' + esc(data.contact_name.split(' ')[0]) : '') + '!</h2><p>Your answers are on their way to Dave. He’ll take it from here.</p>' +
+        '<p><button type="button" class="notebtn" id="again">Change an answer</button></p></div>';
+      window.scrollTo(0, 0);
+      document.getElementById('again').addEventListener('click', function () { render(); });
+    }).catch(function () { sendBtn.disabled = false; sendBtn.textContent = 'Send my answers'; savedEl.innerHTML = '<span class="err">Couldn’t send. Check your connection and try again.</span>'; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { save(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && dirty) save(); });
+
+  post('q_get').then(function (r) {
+    if (!r || !r.ok) { fail((r && r.error) || 'These questions couldn’t be loaded.'); return; }
+    data = r; answers = r.answers || {};
+    document.title = r.title + ' | Kestrel';
+    render();
+    savedEl.textContent = 'Your answers save as you go.';
+  }).catch(function () { fail('These questions couldn’t be loaded right now. Try again in a minute.'); });
+})();
+</script>
+</body>
+</html>
