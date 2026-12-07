@@ -67,12 +67,13 @@ textarea:focus{border-color:var(--slate);outline:none}
   var URL_ = 'https://automation.rootedai.ca/webhook/kestrel-questions';
   var q = new URLSearchParams(location.search);
   var t = (q.get('t') || '').replace(/[^a-f0-9]/gi, '').slice(0, 64);
+  var preview = q.get('preview') === '1';
   var app = document.getElementById('app'), foot = document.getElementById('foot'), savedEl = document.getElementById('saved'), sendBtn = document.getElementById('send');
   var data = null, answers = {}, timer = null, dirty = false, saving = false;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function post(action, extra) {
-    var body = new URLSearchParams(Object.assign({ action: action, t: t }, extra || {}));
+    var body = new URLSearchParams(Object.assign({ action: action, t: t }, preview ? { preview: '1' } : {}, extra || {}));
     return fetch(URL_, { method: 'POST', body: body }).then(function (r) { return r.json(); });
   }
   function fail(text) {
@@ -95,7 +96,7 @@ textarea:focus{border-color:var(--slate);outline:none}
   function set(id, key, val) {
     answers[id] = answers[id] || { value: '', note: '' };
     answers[id][key] = val;
-    dirty = true; progress(); queueSave();
+    progress(); if (preview) return; dirty = true; queueSave();
   }
   function queueSave() {
     savedEl.textContent = 'Saving…';
@@ -112,7 +113,8 @@ textarea:focus{border-color:var(--slate);outline:none}
   }
 
   function render() {
-    var h = '<h1>' + esc(data.title) + '</h1>';
+    var h = preview ? '<p class="intro" style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:.6rem .8rem"><strong>Preview.</strong> This is how the client sees the page. Nothing you tap here is saved or sent, and it doesn’t count as them opening it.</p>' : '';
+    h += '<h1>' + esc(data.title) + '</h1>';
     if (data.intro) h += '<p class="intro">' + esc(data.intro) + '</p>';
     if (data.status === 'submitted') h += '<p class="intro"><strong>You’ve already sent your answers — thank you.</strong> You can still change anything below and send again.</p>';
     h += '<div class="progress"><span id="pcount"></span><div class="bar"><i id="pbar"></i></div></div>';
@@ -138,7 +140,7 @@ textarea:focus{border-color:var(--slate);outline:none}
       h += '</section>';
     });
     app.innerHTML = h;
-    foot.hidden = false;
+    foot.hidden = preview;
     sendBtn.textContent = data.status === 'submitted' ? 'Send my changes' : 'Send my answers';
     progress();
   }
@@ -185,7 +187,7 @@ textarea:focus{border-color:var(--slate);outline:none}
       document.getElementById('again').addEventListener('click', function () { render(); });
     }).catch(function () { sendBtn.disabled = false; sendBtn.textContent = 'Send my answers'; savedEl.innerHTML = '<span class="err">Couldn’t send. Check your connection and try again.</span>'; });
   });
-  window.addEventListener('beforeunload', function (e) { if (dirty) { save(); } });
+  window.addEventListener('beforeunload', function (e) { if (dirty && !preview) { save(); } });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && dirty) save(); });
 
   post('q_get').then(function (r) {
@@ -193,7 +195,7 @@ textarea:focus{border-color:var(--slate);outline:none}
     data = r; answers = r.answers || {};
     document.title = r.title + ' | Kestrel';
     render();
-    savedEl.textContent = 'Your answers save as you go.';
+    if (!preview) savedEl.textContent = 'Your answers save as you go.';
   }).catch(function () { fail('These questions couldn’t be loaded right now. Try again in a minute.'); });
 })();
 </script>
