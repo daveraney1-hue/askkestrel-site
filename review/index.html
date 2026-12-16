@@ -47,6 +47,7 @@ textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--rufo
 .site .cta{font-weight:700;color:var(--rufous);font-size:15px}
 .site.done{border-color:var(--ok)}
 .site.done .tx span,.site.done .cta{color:var(--ok)}
+.how{margin:4px 0 16px;padding-left:22px;font-size:15px;line-height:1.45;color:#3C4C55}.how li{margin-bottom:6px}.how b{color:var(--ink)}
 .tip{background:var(--sky);border-radius:12px;padding:12px 14px;font-size:14px;margin:6px 0 14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
@@ -82,8 +83,13 @@ footer{padding:14px 20px 22px;text-align:center;font-size:12px;color:var(--muted
     <section id="s2" class="hide">
       <div class="step">Step 2 of 2</div>
       <h1>Paste it, post it</h1>
-      <p class="lede">Tap a site. Your review is copied and the site opens. Just paste it in and submit.</p>
+      <ol class="how">
+        <li><b>Tap a site below.</b> We copy your review and open that site's review form.</li>
+        <li><b>Tap the review box there and paste.</b> On a phone, press and hold in the box, then tap <b>Paste</b>.</li>
+        <li><b>Pick your stars and submit.</b> Then come back to this page for the next site.</li>
+      </ol>
       <div id="sites"></div>
+      <button class="link" id="copyAgain" type="button">Copy my review again</button>
       <div class="tip">Tip: change a line or two for each site so it reads naturally.</div>
       <button class="link" id="back" type="button">← Edit my review</button>
     </section>
@@ -134,11 +140,11 @@ footer{padding:14px 20px 22px;text-align:center;font-size:12px;color:var(--muted
       a.querySelector('.ic').style.background = COLORS[s.id] || '#4A6474';
       a.querySelector('.ic').textContent = s.name.charAt(0);
       a.querySelector('b').textContent = s.name;
-      a.querySelector('span').textContent = isDone ? 'Copied. Paste it there and submit.' : s.hint;
+      a.querySelector('span').textContent = isDone ? 'Opened. Tap the review box there, paste, and submit.' : s.hint;
       a.querySelector('.cta').textContent = isDone ? 'Opened ✓' : 'Go';
       a.addEventListener('click', function () {
         var text = $('rev').value.trim();
-        copy(text).then(function (ok) { toast(ok ? 'Review copied. Paste it on ' + s.name + '.' : 'Couldn\'t copy automatically. Go back and copy your review first.'); });
+        copy(text).then(function (ok) { toast(ok ? 'Your review is copied. On ' + s.name + ', tap the review box and paste.' : 'We couldn\'t copy it for you. Tap "Copy my review" below, then paste it on ' + s.name + '.'); });
         if (done.indexOf(s.id) < 0) { done.push(s.id); send({ type: 'site', site: s.id, total: data.sites.length }); }
         setTimeout(drawSites, 300);
       });
@@ -152,6 +158,7 @@ footer{padding:14px 20px 22px;text-align:center;font-size:12px;color:var(--muted
     drawSites(); show('s2');
   };
   $('back').onclick = function () { show('s1'); };
+  $('copyAgain').onclick = function () { copy($('rev').value.trim()).then(function (ok) { toast(ok ? 'Your review is copied. Now paste it on the site.' : 'Couldn\'t copy. Go back with "Edit my review", select the text and copy it.'); }); };
   if (!t) { show('bad'); return; }
   fetch(API + 'kr-page?t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (d) {
     if (!d || !d.ok) { show('bad'); return; }
