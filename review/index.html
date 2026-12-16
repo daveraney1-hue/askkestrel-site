@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leave a review</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17232B">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+<style>
+:root{--sky:#E8EEF0;--paper:#FAFBFB;--ink:#17232B;--slate:#4A6474;--deep:#22343F;--rufous:#B4471E;--line:#C9D4D9;--muted:#52636C;--ok:#2F6B4F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.card{max-width:520px;margin:0 auto;min-height:100vh;background:var(--paper);display:flex;flex-direction:column}
+header{background:var(--deep);color:#fff;padding:24px 20px;display:flex;gap:14px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;background:var(--slate);flex-shrink:0;display:flex;align-items:center;justify-content:center;font:700 22px "Plus Jakarta Sans",sans-serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+header small{display:block;color:#C9D9E0;font-size:14px}
+header b{display:block;font:700 21px/1.2 "Plus Jakarta Sans",sans-serif}
+.bars{display:flex;gap:8px;padding:16px 20px 0}
+.bars i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.bars i.on{background:var(--rufous)}
+main{padding:18px 20px 24px;flex:1}
+.step{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 25px/1.2 "Plus Jakarta Sans",sans-serif;margin:4px 0 6px}
+p{margin:0 0 14px}
+.lede{color:#3C4C55}
+.stars{display:flex;gap:4px;margin:6px 0 14px}
+.stars button{width:48px;height:48px;border:0;background:none;padding:0;cursor:pointer;color:#C9CFD2}
+.stars button.on{color:#D99A1E}
+.stars svg{width:38px;height:38px}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
+textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--rufous);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 16px}
+.go{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--rufous);color:#fff;font:700 17px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.go:disabled{opacity:.6}
+.site{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 14px;margin-bottom:10px;border-radius:12px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.site .ic{width:42px;height:42px;border-radius:10px;color:#fff;font:700 17px "Plus Jakarta Sans",sans-serif;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.site .tx{flex:1}
+.site .tx b{display:block;font-size:17px}
+.site .tx span{font-size:14px;color:var(--muted)}
+.site .cta{font-weight:700;color:var(--rufous);font-size:15px}
+.site.done{border-color:var(--ok)}
+.site.done .tx span,.site.done .cta{color:var(--ok)}
+.tip{background:var(--sky);border-radius:12px;padding:12px 14px;font-size:14px;margin:6px 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.link{background:none;border:0;color:var(--deep);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.demo{background:#FFF4D6;color:#5A4300;font-size:14px;padding:10px 20px}
+footer{padding:14px 20px 22px;text-align:center;font-size:12px;color:var(--muted)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="demo" class="demo hide">Demo page. The site buttons open each site's home page, so nothing gets posted.</div>
+  <header>
+    <div class="av" id="av" aria-hidden="true"></div>
+    <div><small>How did it go with</small><b id="agent">your agent</b><small id="brok"></small></div>
+  </header>
+  <div class="bars" aria-hidden="true"><i class="on"></i><i id="bar2"></i></div>
+  <main>
+    <section id="loading"><p>Loading…</p></section>
+    <section id="bad" class="hide"><h1>This link isn't working</h1><p class="lede">It may have been copied only partly. Please ask your agent to send it again.</p></section>
+
+    <section id="s1" class="hide">
+      <div class="step">Step 1 of 2</div>
+      <h1 id="hi">Write your review once</h1>
+      <p class="lede">Then we'll help you share it on the sites that matter, with no starting over on each one.</p>
+      <div class="stars" role="group" aria-label="Your rating" id="stars"></div>
+      <label for="rev">Your review</label>
+      <textarea id="rev" placeholder="What was it like working with them? What stood out?"></textarea>
+      <div class="note">Your words, posted from your own accounts. Nothing is posted for you.</div>
+      <button class="go" id="next" type="button">Next: share it</button>
+    </section>
+
+    <section id="s2" class="hide">
+      <div class="step">Step 2 of 2</div>
+      <h1>Paste it, post it</h1>
+      <p class="lede">Tap a site. Your review is copied and the site opens. Just paste it in and submit.</p>
+      <div id="sites"></div>
+      <div class="tip">Tip: change a line or two for each site so it reads naturally.</div>
+      <button class="link" id="back" type="button">← Edit my review</button>
+    </section>
+  </main>
+  <footer>Powered by Kestrel</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var API = 'https://automation.rootedai.ca/webhook/';
+  var t = (new URLSearchParams(location.search).get('t') || '').replace(/[^a-z0-9]/gi, '');
+  var $ = function (id) { return document.getElementById(id); };
+  var rating = 5, data = null, done = [];
+  var COLORS = { google: '#3A6FD8', rankmyagent: '#C2552B', ratemyagent: '#6B4FB8' };
+  function show(id) { ['loading', 'bad', 's1', 's2'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); $('bar2').classList.toggle('on', id === 's2'); window.scrollTo(0, 0); }
+  function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 3200); }
+  function send(obj) {
+    var body = new URLSearchParams(); body.append('t', t);
+    for (var k in obj) body.append(k, obj[k]);
+    return fetch(API + 'kr-event', { method: 'POST', body: body, keepalive: true }).catch(function () {});
+  }
+  function drawStars() {
+    var box = $('stars'); box.innerHTML = '';
+    for (var i = 1; i <= 5; i++) (function (n) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = n <= rating ? 'on' : ''; b.setAttribute('aria-label', n + ' star' + (n > 1 ? 's' : ''));
+      b.setAttribute('aria-pressed', n === rating ? 'true' : 'false');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+      b.onclick = function () { rating = n; drawStars(); };
+      box.appendChild(b);
+    })(i);
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(text); });
+    return Promise.resolve(fallback(text));
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); return ok;
+  }
+  function drawSites() {
+    var box = $('sites'); box.innerHTML = '';
+    data.sites.forEach(function (s) {
+      var isDone = done.indexOf(s.id) > -1;
+      var a = document.createElement('a'); a.className = 'site' + (isDone ? ' done' : '');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<div class="ic"></div><div class="tx"><b></b><span></span></div><div class="cta"></div>';
+      a.querySelector('.ic').style.background = COLORS[s.id] || '#4A6474';
+      a.querySelector('.ic').textContent = s.name.charAt(0);
+      a.querySelector('b').textContent = s.name;
+      a.querySelector('span').textContent = isDone ? 'Copied. Paste it there and submit.' : s.hint;
+      a.querySelector('.cta').textContent = isDone ? 'Opened ✓' : 'Go';
+      a.addEventListener('click', function () {
+        var text = $('rev').value.trim();
+        copy(text).then(function (ok) { toast(ok ? 'Review copied. Paste it on ' + s.name + '.' : 'Couldn\'t copy automatically. Go back and copy your review first.'); });
+        if (done.indexOf(s.id) < 0) { done.push(s.id); send({ type: 'site', site: s.id, total: data.sites.length }); }
+        setTimeout(drawSites, 300);
+      });
+      box.appendChild(a);
+    });
+  }
+  $('next').onclick = function () {
+    var text = $('rev').value.trim();
+    if (text.length < 3) { toast('Write a few words first.'); $('rev').focus(); return; }
+    send({ type: 'written', rating: rating, text: text });
+    drawSites(); show('s2');
+  };
+  $('back').onclick = function () { show('s1'); };
+  if (!t) { show('bad'); return; }
+  fetch(API + 'kr-page?t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok) { show('bad'); return; }
+    data = d; done = d.done_sites || [];
+    $('agent').textContent = d.agent.name; $('brok').textContent = d.agent.brokerage || '';
+    document.title = 'Review ' + d.agent.name;
+    if (d.agent.photo_url) { var img = new Image(); img.alt = ''; img.src = d.agent.photo_url; $('av').appendChild(img); } else $('av').textContent = d.agent.name.charAt(0);
+    if (d.client_first) $('hi').textContent = 'Hi ' + d.client_first + ', write your review once';
+    if (d.rating) rating = d.rating;
+    if (d.review_text) $('rev').value = d.review_text;
+    $('demo').classList.toggle('hide', !d.demo);
+    drawStars(); show(d.review_text ? 's2' : 's1'); if (d.review_text) drawSites();
+  }).catch(function () { show('bad'); });
+})();
+</script>
+</body>
+</html>
